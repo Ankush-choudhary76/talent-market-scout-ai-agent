@@ -1,0 +1,223 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "The Data Analyst market in Bangalore shows 20 active postings across 8 employers. Disclosed annual compensation has a median of INR 1,137,500 (100.0% disclosure). Overall hiring outlook is Favourable.",
+  "demand": {
+    "total_postings": 20,
+    "unique_employers": 8,
+    "recent_7d_count": 20,
+    "recent_30d_count": 20,
+    "top_employers": [
+      {
+        "company": "Employer_0",
+        "posting_count": 3,
+        "share_pct": 15.0
+      },
+      {
+        "company": "Employer_1",
+        "posting_count": 3,
+        "share_pct": 15.0
+      },
+      {
+        "company": "Employer_2",
+        "posting_count": 3,
+        "share_pct": 15.0
+      },
+      {
+        "company": "Employer_3",
+        "posting_count": 3,
+        "share_pct": 15.0
+      },
+      {
+        "company": "Employer_4",
+        "posting_count": 2,
+        "share_pct": 10.0
+      },
+      {
+        "company": "Employer_5",
+        "posting_count": 2,
+        "share_pct": 10.0
+      },
+      {
+        "company": "Employer_6",
+        "posting_count": 2,
+        "share_pct": 10.0
+      },
+      {
+        "company": "Employer_7",
+        "posting_count": 2,
+        "share_pct": 10.0
+      }
+    ]
+  },
+  "salary_statistics": {
+    "currency": "INR",
+    "period": "annual",
+    "observation_count": 20,
+    "total_postings": 20,
+    "disclosure_rate_pct": 100.0,
+    "min_salary": 900000.0,
+    "max_salary": 1375000.0,
+    "median_salary": 1137500.0,
+    "p25_salary": 1018750.0,
+    "p75_salary": 1256250.0,
+    "excluded_count": 0,
+    "notes": "Based on 20 of 20 postings (100.0% disclosure). 0 postings excluded due to missing or unknown salary period."
+  },
+  "top_skills": [
+    {
+      "skill": "Communication",
+      "category": "soft",
+      "count": 20,
+      "percentage": 100.0,
+      "sample_posting_ids": [
+        "demo_0",
+        "demo_1",
+        "demo_10",
+        "demo_11",
+        "demo_12"
+      ]
+    },
+    {
+      "skill": "Power BI",
+      "category": "technical",
+      "count": 20,
+      "percentage": 100.0,
+      "sample_posting_ids": [
+        "demo_0",
+        "demo_1",
+        "demo_10",
+        "demo_11",
+        "demo_12"
+      ]
+    },
+    {
+      "skill": "Python",
+      "category": "technical",
+      "count": 20,
+      "percentage": 100.0,
+      "sample_posting_ids": [
+        "demo_0",
+        "demo_1",
+        "demo_10",
+        "demo_11",
+        "demo_12"
+      ]
+    },
+    {
+      "skill": "SQL",
+      "category": "technical",
+      "count": 20,
+      "percentage": 100.0,
+      "sample_posting_ids": [
+        "demo_0",
+        "demo_1",
+        "demo_10",
+        "demo_11",
+        "demo_12"
+      ]
+    },
+    {
+      "skill": "Stakeholder Management",
+      "category": "soft",
+      "count": 20,
+      "percentage": 100.0,
+      "sample_posting_ids": [
+        "demo_0",
+        "demo_1",
+        "demo_10",
+        "demo_11",
+        "demo_12"
+      ]
+    },
+    {
+      "skill": "Tableau",
+      "category": "technical",
+      "count": 20,
+      "percentage": 100.0,
+      "sample_posting_ids": [
+        "demo_0",
+        "demo_1",
+        "demo_10",
+        "demo_11",
+        "demo_12"
+      ]
+    }
+  ],
+  "insights": [
+    {
+      "finding": "20 active postings across 8 employers",
+      "confidence": "MEDIUM",
+      "supporting_postings_count": 20,
+      "evidence_ids": [
+        "demo_0",
+        "demo_1",
+        "demo_2",
+        "demo_3",
+        "demo_4"
+      ],
+      "explanation": "Collected 20 unique postings; 20 were posted in the last 7 days."
+    },
+    {
+      "finding": "Median annual salary is INR 1,137,500",
+      "confidence": "HIGH",
+      "supporting_postings_count": 20,
+      "evidence_ids": [
+        "demo_0",
+        "demo_1",
+        "demo_2"
+      ],
+      "explanation": "Based on 20 of 20 postings (100.0% disclosure). 0 postings excluded due to missing or unknown salary period."
+    },
+    {
+      "finding": "Top requested skill is Communication (100.0% of postings)",
+      "confidence": "MEDIUM",
+      "supporting_postings_count": 20,
+      "evidence_ids": [
+        "demo_0",
+        "demo_1",
+        "demo_10",
+        "demo_11",
+        "demo_12"
+      ],
+      "explanation": "Most frequent skills: Communication, Power BI, Python, SQL, Stakeholder Management."
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "recommended_salary_band": "INR 1,018,750 – 1,256,250 / year",
+    "top_skills_to_highlight": [
+      "Communication",
+      "Power BI",
+      "Python",
+      "SQL",
+      "Stakeholder Management"
+    ],
+    "hiring_recommendations": [
+      "Lead the job description with Communication, Power BI, Python.",
+      "Include a transparent salary range to improve applicant conversion.",
+      "Expect favourable competition; streamline interview turnaround."
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Favourable",
+    "explanation": "Balanced market activity (20 postings across 8 employers, 100.0% salary transparency) supports steady hiring."
+  },
+  "run_notes": {
+    "original_request": "Data Analyst, Bangalore",
+    "clarification_questions": [],
+    "clarification_answers": [],
+    "search_queries": [
+      "Data Analyst | Bangalore (country=in, page=1)"
+    ],
+    "postings_fetched": 20,
+    "unique_postings_analysed": 20,
+    "search_retries": 0,
+    "assumptions": [
+      "Salaries with known periods (hourly/monthly) were annualized (2080 hrs/yr, 12 mos/yr).",
+      "Each skill is counted at most once per unique job posting."
+    ],
+    "missing_data": [],
+    "api_errors_or_limitations": []
+  }
+}
