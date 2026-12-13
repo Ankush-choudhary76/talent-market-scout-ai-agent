@@ -367,4 +367,5 @@ elif nav == "Previous Reports":
             _render_report(
                 {"market_brief": brief_data, "json_report": json.dumps(brief_data, indent=2), "markdown_report": md_data},
                 "Demonstration Fixture",
+                key_prefix="fixture",
             )
