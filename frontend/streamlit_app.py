@@ -351,7 +351,7 @@ elif nav == "Previous Reports":
     if st.session_state.history:
         for idx, item in enumerate(st.session_state.history):
             b = item.get("market_brief") or {}
-            with st.expander(f"Session Run {idx+1}: {b.get('role')} ({b.get('location')})"):
+            with st.expander(f"{b.get('role')} ({b.get('location')})"):
                 _render_report(item, "Session Run (Jobicy)", key_prefix=f"hist_{idx}")
 
     for folder, label, kp in [
