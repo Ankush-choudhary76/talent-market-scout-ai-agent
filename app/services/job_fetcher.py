@@ -5,9 +5,10 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 from app.schemas.market_brief import JobPosting
+from app.tools.adzuna_tool import search_adzuna_jobs
 from app.tools.jobicy_tool import search_jobicy_jobs
 from app.utils.logging import get_logger
-from app.utils.normalization import deduplicate_postings
+from app.utils.normalization import deduplicate_postings, infer_currency_for_country
 
 logger = get_logger(__name__)
 
@@ -73,6 +74,48 @@ def normalize_jobicy_record(raw: dict[str, Any]) -> JobPosting:
     )
 
 
+def normalize_adzuna_record(raw: dict[str, Any], country_code: str) -> JobPosting:
+    """Convert a raw Adzuna API result dict into a normalized JobPosting."""
+    posting_id = str(raw.get("id") or "")
+    if not posting_id:
+        seed = f"{raw.get('title', '')}|{raw.get('redirect_url', '')}"
+        posting_id = hashlib.md5(seed.encode("utf-8")).hexdigest()[:12]
+
+    company_obj = raw.get("company") or {}
+    company = (
+        company_obj.get("display_name", "Unknown")
+        if isinstance(company_obj, dict)
+        else str(company_obj or "Unknown")
+    )
+    loc_obj = raw.get("location") or {}
+    location = (
+        loc_obj.get("display_name", "Unknown")
+        if isinstance(loc_obj, dict)
+        else str(loc_obj or "Unknown")
+    )
+    salary_min = _parse_float(raw.get("salary_min"))
+    salary_max = _parse_float(raw.get("salary_max"))
+    salary_period = "annual" if (salary_min is not None or salary_max is not None) else "unknown"
+    currency = infer_currency_for_country(country_code)
+
+    return JobPosting(
+        posting_id=posting_id,
+        title=str(raw.get("title") or "Untitled Role").strip(),
+        company=company.strip() or "Unknown",
+        location=location.strip() or "Unknown",
+        description=str(raw.get("description") or "").strip(),
+        salary_min=salary_min,
+        salary_max=salary_max,
+        salary_currency=currency if (salary_min is not None or salary_max is not None) else None,
+        salary_period=salary_period,  # type: ignore[arg-type]
+        salary_is_predicted=str(raw.get("salary_is_predicted", "0")) == "1",
+        posted_date=raw.get("created"),
+        url=raw.get("redirect_url"),
+        source="adzuna",
+        employment_type=raw.get("contract_type") or raw.get("contract_time"),
+    )
+
+
 def fetch_postings_for_titles(
     titles: list[str],
     location: str,
@@ -89,6 +132,38 @@ def fetch_postings_for_titles(
     Returns:
         (unique_postings, queries_executed, errors)
     """
+    if provider == "adzuna":
+        collected: list[JobPosting] = []
+        queries_executed: list[str] = []
+        errors: list[str] = []
+        for title in titles:
+            if len(deduplicate_postings(collected)) >= target_postings:
+                break
+            for page in range(1, 4):
+                q_label = f"adzuna: title='{title}' | loc='{location}' | page={page}"
+                queries_executed.append(q_label)
+                resp = search_adzuna_jobs.invoke(
+                    {
+                        "title": title,
+                        "location": location,
+                        "country": country_code,
+                        "page": page,
+                        "results_per_page": 25,
+                        "max_days_old": max_days_old,
+                    }
+                )
+                if not resp.get("ok"):
+                    errors.append(f"{q_label}: {resp.get('error') or 'Unknown Adzuna error'}")
+                    break
+                raw_results = resp.get("results") or []
+                if not raw_results:
+                    break
+                for raw in raw_results:
+                    collected.append(normalize_adzuna_record(raw, country_code))
+                if len(raw_results) < 25 or len(deduplicate_postings(collected)) >= target_postings:
+                    break
+        return deduplicate_postings(collected), queries_executed, errors
+
     if provider != "jobicy":
         return [], [], [f"Unsupported job provider: {provider}"]
 

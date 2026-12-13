@@ -42,6 +42,7 @@ from app.services.skill_analyser import (
     analyse_skills_batch,
     merge_skill_batches,
 )
+from app.tools.adzuna_tool import search_adzuna_jobs
 from app.tools.jobicy_tool import search_jobicy_jobs
 from app.utils.logging import get_logger
 from app.utils.normalization import (
@@ -268,10 +269,13 @@ def fetch_job_postings(state: AgentState) -> dict[str, Any]:
     prev_queries = list(state.get("search_queries_executed") or [])
     prev_errors = list(state.get("api_errors") or [])
 
+    provider = get_settings().jobs_provider.lower().strip()
+    active_tool = search_adzuna_jobs if provider == "adzuna" else search_jobicy_jobs
+
     llm = get_llm()
     if llm is not None:
         try:
-            llm_with_tools = llm.bind_tools([search_jobicy_jobs])
+            llm_with_tools = llm.bind_tools([active_tool])
             messages: list[Any] = [
                 SystemMessage(
                     content=(
@@ -344,6 +348,7 @@ def fetch_job_postings(state: AgentState) -> dict[str, Any]:
         country_code=plan.country_code,
         target_postings=plan.target_postings,
         max_days_old=plan.date_range_days,
+        provider=provider,
     )
 
     return {

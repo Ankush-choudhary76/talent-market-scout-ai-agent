@@ -185,7 +185,7 @@
   ],
   "recommendations": {
     "suggested_job_title": "Backend Engineer",
-    "recommended_salary_band": "USD 123,125 – 144,375 / year",
+    "recommended_salary_band": "USD 123,125 \u2013 144,375 / year",
     "top_skills_to_highlight": [
       "Communication",
       "Power BI",
@@ -226,5 +226,7 @@
     ],
     "missing_data": [],
     "api_errors_or_limitations": []
-  }
+  },
+  "data_source": "demonstration_fixture",
+  "is_live_data": false
 }

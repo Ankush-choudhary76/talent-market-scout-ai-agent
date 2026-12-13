@@ -185,7 +185,7 @@
   ],
   "recommendations": {
     "suggested_job_title": "Data Analyst",
-    "recommended_salary_band": "INR 1,018,750 – 1,256,250 / year",
+    "recommended_salary_band": "INR 1,018,750 \u2013 1,256,250 / year",
     "top_skills_to_highlight": [
       "Communication",
       "Power BI",
@@ -219,5 +219,7 @@
     ],
     "missing_data": [],
     "api_errors_or_limitations": []
-  }
+  },
+  "data_source": "demonstration_fixture",
+  "is_live_data": false
 }

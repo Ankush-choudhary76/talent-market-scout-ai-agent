@@ -22,7 +22,8 @@ class Settings(BaseSettings):
     google_api_key: str = ""
     gemini_model: str = "gemini-2.0-flash"
 
-    # Adzuna API settings
+    # Jobs API provider ("jobicy" or "adzuna")
+    jobs_provider: str = "jobicy"
     adzuna_app_id: str = ""
     adzuna_app_key: str = ""
     adzuna_default_country: str = "in"

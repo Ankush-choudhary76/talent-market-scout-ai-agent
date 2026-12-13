@@ -1,3 +1,6 @@
+> [!CAUTION]
+> **DEMONSTRATION DATA / FIXTURE DATA** — This sample report was generated using synthetic demonstration fixtures (e.g., `Employer_0`, `demo_0`) to showcase the LangGraph workflow, not live market evidence.
+
 # Talent Market Scout Report: Data Analyst (Bangalore)
 
 ## Executive Summary

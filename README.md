@@ -67,7 +67,7 @@ check_request_clarity
 
 ## 5. Installation & Environment Setup
 ```bash
-cd talent-market-scout
+cd talent-market-scout-ai-agent
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -100,6 +100,11 @@ pytest -v
 - **Sample B (Ambiguous Request — `Engineer, Texas`)**: See `samples/ambiguous_request/`
 *(Note: The included sample outputs are clearly labelled **demonstration fixture runs** generated through the compiled LangGraph pipeline, not live Jobicy API responses.)*
 
-## 9. Known Limitations & Future Improvements
+## 9. Frontend Screenshots
+To add screenshots of the Streamlit dashboard:
+1. Run `streamlit run frontend/streamlit_app.py --server.fileWatcherType none`.
+2. Capture screenshots of the **New Market Search**, **Clarification**, and **Results Dashboard** views, save them under `docs/screenshots/`, and embed them here with `![Dashboard](docs/screenshots/dashboard.png)`.
+
+## 10. Known Limitations & Future Improvements
 - **Limitations**: Jobicy provides **remote-only** job postings and its `geo` filter only supports broad regions (`usa`, `uk`, `europe`, `apac`, etc., not city names like `Bangalore` or `Pune`); `MemorySaver` stores checkpoints in-memory (non-persistent across server restarts).
 - **Future Improvements**: Swap `MemorySaver` for `SqliteSaver`/`PostgresSaver`, add LangGraph `Send` API for parallel batch workers, and support multi-board aggregation.
