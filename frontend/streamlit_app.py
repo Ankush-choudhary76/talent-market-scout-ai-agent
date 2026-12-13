@@ -353,5 +353,18 @@ elif nav == "Previous Reports":
             b = item.get("market_brief") or {}
             with st.expander(f"Session Run {idx+1}: {b.get('role')} ({b.get('location')})"):
                 _render_report(item, "Session Run (Jobicy)", key_prefix=f"hist_{idx}")
-    else:
-        st.info("No searches run in this session yet.")
+
+    for folder, label, kp in [
+        ("clear_request", "Sample A: Data Analyst (Bangalore) — Demonstration Fixture", "sample_clear"),
+        ("ambiguous_request", "Sample B: Backend Engineer (Texas) — Demonstration Fixture", "sample_ambig"),
+    ]:
+        base = Path(__file__).resolve().parent.parent / "samples" / folder
+        if (base / "report.json").exists():
+            brief_data = json.loads((base / "report.json").read_text())
+            md_data = (base / "report.md").read_text() if (base / "report.md").exists() else ""
+            with st.expander(label):
+                _render_report(
+                    {"market_brief": brief_data, "json_report": json.dumps(brief_data, indent=2), "markdown_report": md_data},
+                    "Demonstration Fixture",
+                    key_prefix=kp,
+                )
