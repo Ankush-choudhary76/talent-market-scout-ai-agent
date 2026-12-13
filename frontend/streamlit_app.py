@@ -141,7 +141,7 @@ def _call_resume(thread_id: str, resume_payload: dict) -> dict:
     }
 
 
-def _render_report(res: dict, source_badge: str):
+def _render_report(res: dict, source_badge: str, key_prefix: str = "main"):
     """Render the full MarketBrief results dashboard."""
     brief = res.get("market_brief") or {}
     if not brief:
@@ -169,6 +169,7 @@ def _render_report(res: dict, source_badge: str):
             file_name="market_brief.json",
             mime="application/json",
             use_container_width=True,
+            key=f"{key_prefix}_dl_json",
         )
         d2.download_button(
             "Download MD",
@@ -176,6 +177,7 @@ def _render_report(res: dict, source_badge: str):
             file_name="market_brief.md",
             mime="text/markdown",
             use_container_width=True,
+            key=f"{key_prefix}_dl_md",
         )
 
     if rn.get("api_errors_or_limitations"):
@@ -350,7 +352,7 @@ elif nav == "Previous Reports":
         for idx, item in enumerate(st.session_state.history):
             b = item.get("market_brief") or {}
             with st.expander(f"Session Run {idx+1}: {b.get('role')} ({b.get('location')})"):
-                _render_report(item, "Session Run (Jobicy)")
+                _render_report(item, "Session Run (Jobicy)", key_prefix=f"hist_{idx}")
     else:
         st.info("No searches run in this session yet.")
 
