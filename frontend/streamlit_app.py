@@ -355,17 +355,3 @@ elif nav == "Previous Reports":
                 _render_report(item, "Session Run (Jobicy)", key_prefix=f"hist_{idx}")
     else:
         st.info("No searches run in this session yet.")
-
-    st.subheader("Demonstration Fixture Samples")
-    sample_choice = st.selectbox("Load Sample Fixture", ["None", "Data Analyst, Bangalore (Clear)", "Engineer, Texas (Ambiguous)"])
-    if sample_choice != "None":
-        folder = "clear_request" if "Bangalore" in sample_choice else "ambiguous_request"
-        base = Path(__file__).resolve().parent.parent / "samples" / folder
-        if (base / "report.json").exists():
-            brief_data = json.loads((base / "report.json").read_text())
-            md_data = (base / "report.md").read_text() if (base / "report.md").exists() else ""
-            _render_report(
-                {"market_brief": brief_data, "json_report": json.dumps(brief_data, indent=2), "markdown_report": md_data},
-                "Demonstration Fixture",
-                key_prefix="fixture",
-            )
