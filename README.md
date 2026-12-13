@@ -1,5 +1,7 @@
 # Talent Market Scout AI Agent
 
+**Live App:** https://talent-market-scout-ai-agent.onrender.com/
+
 An evidence-backed, human-in-the-loop (HITL) AI agent built with **LangGraph**, **LangChain**, **Pydantic**, **FastAPI**, and **Streamlit** that converts a hiring request into a structured talent market intelligence report.
 
 ## 1. Problem Statement
