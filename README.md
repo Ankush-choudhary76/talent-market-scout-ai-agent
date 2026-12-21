@@ -14,6 +14,7 @@ Recruiters and Customer Success Managers often need rapid, data-backed answers t
 5. How competitive is the hiring market?
 6. How difficult will it be to hire for this role?
 
+
 ## 2. Features
 - **Explicit LangGraph `StateGraph`** with typed `AgentState` and `MemorySaver` checkpointing.
 - **Human-in-the-Loop Clarification** using `interrupt()` and `Command(resume=...)` on the same `thread_id`.
