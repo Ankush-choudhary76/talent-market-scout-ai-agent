@@ -30,7 +30,7 @@ from app.schemas.market_brief import (
     SearchPlan,
     SkillFrequency,
 )
-from app.services.job_fetcher import fetch_postings_for_titles, normalize_jobicy_record
+from app.services.job_fetcher import fetch_postings_for_titles, normalize_adzuna_record, normalize_jobicy_record
 from app.services.market_analyser import (
     analyse_demand,
     compute_hiring_outlook,
@@ -68,27 +68,27 @@ GENERIC_ROLES = {
 
 
 def get_llm() -> ChatOpenAI | None:
-    """Return configured ChatOpenAI instance (Groq or OpenAI), or None if API key is missing."""
+    """Use only the explicitly selected provider; fall back to deterministic nodes."""
     settings = get_settings()
     provider = settings.llm_provider.lower().strip()
-
-    if provider == "groq" and settings.groq_api_key and not settings.groq_api_key.startswith("your_"):
+    key = settings.groq_api_key if provider == "groq" else settings.openai_api_key if provider == "openai" else ""
+    if not key or not key.strip() or key.strip().lower().startswith(("your_", "replace_")):
+        return None
+    try:
+        if provider == "groq":
+            return ChatOpenAI(
+                model=settings.groq_model, api_key=key.strip(),
+                base_url="https://api.groq.com/openai/v1",
+                temperature=0.1, timeout=settings.api_timeout_seconds,
+                max_retries=1,
+            )
         return ChatOpenAI(
-            model=settings.groq_model,
-            api_key=settings.groq_api_key,
-            base_url="https://api.groq.com/openai/v1",
-            temperature=0.1,
-            timeout=settings.api_timeout_seconds,
+            model=settings.openai_model, api_key=key.strip(),
+            temperature=0.1, timeout=settings.api_timeout_seconds, max_retries=1,
         )
-
-    if settings.openai_api_key and not settings.openai_api_key.startswith("your_"):
-        return ChatOpenAI(
-            model=settings.openai_model,
-            api_key=settings.openai_api_key,
-            temperature=0.1,
-            timeout=settings.api_timeout_seconds,
-        )
-    return None
+    except Exception as exc:
+        logger.warning("LLM client unavailable; deterministic fallback (%s)", type(exc).__name__)
+        return None
 
 
 def intake_request(state: AgentState) -> dict[str, Any]:
@@ -145,7 +145,7 @@ def check_request_clarity(state: AgentState) -> dict[str, Any]:
     llm = get_llm()
     if llm is not None:
         try:
-            structured_llm = llm.with_structured_output(ClarificationResponse)
+            structured_llm = llm.with_structured_output(ClarificationResponse, method="function_calling")
             resp: ClarificationResponse = structured_llm.invoke(
                 [
                     SystemMessage(content=CLARITY_SYSTEM_PROMPT),
@@ -161,7 +161,7 @@ def check_request_clarity(state: AgentState) -> dict[str, Any]:
                 "clarification_questions": resp.questions[:3],
             }
         except Exception as exc:
-            logger.warning("LLM clarity check failed, falling back to deterministic: %s", exc)
+            logger.warning("LLM clarity check failed, falling back to deterministic: %s", type(exc).__name__)
 
     return {
         "is_clear": True,
@@ -227,7 +227,7 @@ def create_search_plan(state: AgentState) -> dict[str, Any]:
     llm = get_llm()
     if llm is not None:
         try:
-            structured_llm = llm.with_structured_output(SearchPlan)
+            structured_llm = llm.with_structured_output(SearchPlan, method="function_calling")
             plan: SearchPlan = structured_llm.invoke(
                 [
                     SystemMessage(content=SEARCH_PLAN_SYSTEM_PROMPT),
@@ -238,7 +238,7 @@ def create_search_plan(state: AgentState) -> dict[str, Any]:
                 plan.country_code = country_code
             return {"search_plan": plan.model_dump()}
         except Exception as exc:
-            logger.warning("LLM search plan failed, using deterministic plan: %s", exc)
+            logger.warning("LLM search plan failed, using deterministic plan: %s", type(exc).__name__)
 
     # Deterministic fallback search plan
     alt_titles = [
@@ -272,16 +272,16 @@ def fetch_job_postings(state: AgentState) -> dict[str, Any]:
     provider = get_settings().jobs_provider.lower().strip()
     active_tool = search_adzuna_jobs if provider == "adzuna" else search_jobicy_jobs
 
-    llm = get_llm()
+    llm = get_llm() if provider in {"jobicy", "adzuna"} else None
     if llm is not None:
         try:
-            llm_with_tools = llm.bind_tools([active_tool])
+            llm_with_tools = llm.bind_tools([active_tool], parallel_tool_calls=False)
             messages: list[Any] = [
                 SystemMessage(
                     content=(
-                        "You are a job market data collector. Use the `search_jobicy_jobs` tool "
+                        f"You are a job market data collector. Use the `{active_tool.name}` tool "
                         "to fetch real job postings for the search plan. You may call the tool "
-                        "multiple times (for primary/alternative titles or `nextCursor` pagination) "
+                        "multiple times for primary/alternative titles or supported pagination "
                         "until you have enough postings or no more pages remain. Stop calling "
                         "tools once you have collected sufficient postings."
                     )
@@ -309,28 +309,39 @@ def fetch_job_postings(state: AgentState) -> dict[str, Any]:
                     break
 
                 for tc in tool_calls:
-                    args = tc.get("args", {})
-                    queries.append(
-                        f"jobicy(llm): tag='{args.get('title', '')}' | "
-                        f"geo='{args.get('location', '')}' | cursor={args.get('cursor')}"
-                    )
-                    payload = search_jobicy_jobs.invoke(args)
-                    messages.append(
-                        ToolMessage(
-                            content=json.dumps(payload),
-                            tool_call_id=tc.get("id", "call_0"),
+                    if tc.get("name") != active_tool.name:
+                        raise ValueError("Unexpected job-search tool")
+                    args = dict(tc.get("args") or {})
+                    if provider == "adzuna":
+                        args["country"] = plan.country_code
+                        args["max_days_old"] = plan.date_range_days
+                        args["page"] = max(1, min(int(args.get("page", 1)), 3))
+                        args["results_per_page"] = max(1, min(int(args.get("results_per_page", 25)), 50))
+                        queries.append(f"adzuna(llm): title='{args.get('title', '')}' | page={args['page']}")
+                    else:
+                        queries.append(
+                            f"jobicy(llm): tag='{args.get('title', '')}' | "
+                            f"geo='{args.get('location', '')}' | cursor={args.get('cursor')}"
                         )
+                    payload = active_tool.invoke(args)
+                    messages.append(
+                        ToolMessage(content=json.dumps(payload), tool_call_id=tc.get("id", "call_0"))
                     )
                     if isinstance(payload, dict):
-                        if not payload.get("ok") and payload.get("error"):
-                            errors.append(str(payload["error"]))
-                        for raw in payload.get("jobs") or []:
-                            collected.append(normalize_jobicy_record(raw))
+                        if not payload.get("ok"):
+                            errors.append(str(payload.get("error") or "Job search failed"))
+                            continue
+                        if provider == "adzuna":
+                            collected.extend(normalize_adzuna_record(raw, plan.country_code)
+                                             for raw in payload.get("results") or [])
+                        else:
+                            collected.extend(normalize_jobicy_record(raw)
+                                             for raw in payload.get("jobs") or [])
 
                 if len(deduplicate_postings(collected)) >= plan.target_postings:
                     break
 
-            if queries:
+            if queries and (collected or not errors):
                 unique = deduplicate_postings(collected)
                 return {
                     "job_postings": [p.model_dump() for p in unique],
@@ -338,8 +349,10 @@ def fetch_job_postings(state: AgentState) -> dict[str, Any]:
                     "search_queries_executed": prev_queries + queries,
                     "api_errors": prev_errors + errors,
                 }
+            prev_errors.extend(errors)
         except Exception as exc:
-            logger.warning("LLM tool-calling loop failed, falling back to deterministic fetcher: %s", exc)
+            logger.warning("LLM tool-calling loop failed; deterministic fallback (%s)", type(exc).__name__)
+            prev_errors.append("LLM tool loop unavailable; used deterministic search")
 
     titles = [plan.primary_title] + plan.alternative_titles
     unique_postings, queries, errors = fetch_postings_for_titles(
@@ -523,7 +536,7 @@ def generate_market_brief(state: AgentState) -> dict[str, Any]:
     llm = get_llm()
     if llm is not None and demand.total_postings > 0:
         try:
-            synth_llm = llm.with_structured_output(_NarrativeSynthesis)
+            synth_llm = llm.with_structured_output(_NarrativeSynthesis, method="function_calling")
             synth: _NarrativeSynthesis = synth_llm.invoke(
                 [
                     SystemMessage(content=MARKET_BRIEF_SYSTEM_PROMPT),
@@ -546,7 +559,7 @@ def generate_market_brief(state: AgentState) -> dict[str, Any]:
             if synth.recommendations:
                 recommendations = synth.recommendations
         except Exception as exc:
-            logger.warning("LLM brief synthesis failed, using deterministic brief: %s", exc)
+            logger.warning("LLM brief synthesis failed, using deterministic brief: %s", type(exc).__name__)
 
     missing_data: list[str] = []
     if salary_stats.excluded_count > 0:

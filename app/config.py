@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,11 +17,21 @@ class Settings(BaseSettings):
     # LLM settings
     llm_provider: str = "groq"
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     google_api_key: str = ""
-    gemini_model: str = "gemini-2.0-flash"
+    # Gemini is not an implemented provider in this project.
+    gemini_model: str = ""
+
+    @field_validator("groq_model")
+    @classmethod
+    def migrate_retired_groq_model(cls, model: str) -> str:
+        return {
+            "llama-3.3-70b-versatile": "openai/gpt-oss-120b",
+            "llama-3.1-8b-instant": "openai/gpt-oss-20b",
+            "qwen/qwen3.6-27b": "qwen/qwen3.8-27b",
+        }.get(model.strip(), model.strip())
 
     # Jobs API provider ("jobicy" or "adzuna")
     jobs_provider: str = "jobicy"

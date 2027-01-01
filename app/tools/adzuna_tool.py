@@ -39,7 +39,10 @@ def search_adzuna_jobs(
         "count" (total available), "error" (optional error message).
     """
     settings = get_settings()
-    if not settings.adzuna_app_id or not settings.adzuna_app_key:
+    if (
+        not settings.adzuna_app_id or not settings.adzuna_app_key
+        or settings.adzuna_app_id.startswith("your_") or settings.adzuna_app_key.startswith("your_")
+    ):
         return {
             "ok": False,
             "results": [],
@@ -84,13 +87,13 @@ def search_adzuna_jobs(
                 return {"ok": True, "results": results, "count": count, "error": None}
 
             if resp.status_code in (429, 500, 502, 503, 504):
-                last_error = f"Adzuna HTTP {resp.status_code}: {resp.text[:200]}"
+                last_error = f"Adzuna HTTP {resp.status_code}"
                 logger.warning("Attempt %d/%d failed: %s", attempt, max_attempts, last_error)
                 if attempt < max_attempts:
                     time.sleep(1.0 * attempt)
                 continue
 
-            last_error = f"Adzuna HTTP {resp.status_code}: {resp.text[:200]}"
+            last_error = f"Adzuna HTTP {resp.status_code}"
             logger.error("Adzuna non-retryable error: %s", last_error)
             break
 
@@ -100,8 +103,8 @@ def search_adzuna_jobs(
             if attempt < max_attempts:
                 time.sleep(1.0 * attempt)
         except Exception as exc:
-            last_error = f"Adzuna API unexpected error: {exc}"
-            logger.exception("Unexpected error calling Adzuna API")
+            last_error = f"Adzuna API error: {type(exc).__name__}"
+            logger.warning("Unexpected error calling Adzuna API: %s", type(exc).__name__)
             break
 
     return {"ok": False, "results": [], "count": 0, "error": last_error}

@@ -112,3 +112,7 @@ To add screenshots of the Streamlit dashboard:
 ## 10. Known Limitations & Future Improvements
 - **Limitations**: Jobicy provides **remote-only** job postings and its `geo` filter only supports broad regions (`usa`, `uk`, `europe`, `apac`, etc., not city names like `Bangalore` or `Pune`); `MemorySaver` stores checkpoints in-memory (non-persistent across server restarts).
 - **Future Improvements**: Swap `MemorySaver` for `SqliteSaver`/`PostgresSaver`, add LangGraph `Send` API for parallel batch workers, and support multi-board aggregation.
+
+### LLM availability
+
+The default Groq model is `openai/gpt-oss-120b`. Legacy Groq model IDs from older .env files are migrated on startup. Only the explicitly selected LLM provider is used; if its credentials or requests fail, the existing deterministic analysis remains available. The job API remains explicit (`jobicy` or `adzuna`); the agent uses the corresponding tool and normalizer.
